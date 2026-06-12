@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    color: #f1f5f9;
+    background: #0b1120;
+    position: relative;
+  }
+
+  /* Layered background */
+  .bg-gradient {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #0b1120 0%, #0f1f3d 45%, #0b1120 100%);
+  }
+  .bg-field {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(ellipse 900px 400px at 50% 60%, rgba(16,185,129,0.06) 0%, transparent 70%);
+  }
+  .bg-glow-left {
+    position: absolute; top: -120px; left: -80px;
+    width: 420px; height: 420px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 70%);
+    filter: blur(40px);
+  }
+  .bg-glow-right {
+    position: absolute; bottom: -120px; right: -80px;
+    width: 420px; height: 420px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(236,72,153,0.18) 0%, transparent 70%);
+    filter: blur(40px);
+  }
+
+  .card {
+    position: relative; z-index: 10;
+    width: 1100px;
+    margin: 0 auto;
+    padding: 38px 0 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .competition-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(99,102,241,0.12);
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+  }
+  .competition-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #6366f1;
+    box-shadow: 0 0 8px rgba(99,102,241,0.8);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+  .competition-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #a5b4fc;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .match-date {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+  }
+
+  /* Matchup */
+  .matchup {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+  }
+  .team {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 340px;
+  }
+  .flag-wrap {
+    position: relative;
+    width: 108px; height: 72px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .flag-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .team-name {
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: -0.5px;
+    color: #f8fafc;
+  }
+  .team-elo {
+    font-size: 11px;
+    color: #475569;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .vs-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .vs-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .score-preview {
+    font-size: 38px;
+    font-weight: 900;
+    color: #e2e8f0;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .score-label {
+    font-size: 10px;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Probability bars */
+  .prob-section {
+    margin-bottom: 18px;
+  }
+  .prob-track {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.05);
+    margin-bottom: 12px;
+    gap: 2px;
+  }
+  .prob-seg-home {
+    background: linear-gradient(90deg, #6366f1, #818cf8);
+    border-radius: 4px 0 0 4px;
+    transition: width 0.4s ease;
+  }
+  .prob-seg-draw {
+    background: #475569;
+  }
+  .prob-seg-away {
+    background: linear-gradient(90deg, #db2777, #ec4899);
+    border-radius: 0 4px 4px 0;
+    transition: width 0.4s ease;
+  }
+  .prob-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .prob-item { text-align: center; }
+  .prob-item.left  { text-align: left; }
+  .prob-item.right { text-align: right; }
+  .prob-pct {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .prob-pct.home { color: #818cf8; }
+  .prob-pct.draw { color: #64748b; }
+  .prob-pct.away { color: #f472b6; }
+  .prob-name {
+    font-size: 10px;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 3px;
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 18px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .stat-cell {
+    flex: 1;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .stat-val.accent { color: #34d399; }
+  .stat-label {
+    font-size: 10px;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  /* Narrative */
+  .narrative {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: #94a3b8;
+    border-left: 3px solid rgba(99,102,241,0.6);
+    padding-left: 14px;
+    font-style: italic;
+    flex: 1;
+  }
+
+  /* Footer */
+  .footer {
+    padding: 14px 0 16px;
+    font-size: 11px;
+    color: #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    margin-top: 14px;
+  }
+  .footer-brand {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #334155;
+  }
+  .footer-model {
+    color: #1e293b;
+  }
+</style>
+</head>
+<body>
+<div class="bg-gradient"></div>
+<div class="bg-field"></div>
+<div class="bg-glow-left"></div>
+<div class="bg-glow-right"></div>
+
+<div class="card">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="competition-badge">
+      <div class="competition-dot"></div>
+      <span class="competition-label">{{ competition }}</span>
+    </div>
+    <span class="match-date">{{ date }}</span>
+  </div>
+
+  <!-- Matchup -->
+  <div class="matchup">
+    <div class="team">
+      <div class="flag-wrap">
+        <img src="{{ home_flag }}" alt="{{ home_team }}"/>
+      </div>
+      <div class="team-name">{{ home_team }}</div>
+      <div class="team-elo">ELO {{ home_elo }}</div>
+    </div>
+
+    <div class="vs-block">
+      <span class="vs-text">vs</span>
+      <div class="score-preview">{{ predicted_score }}</div>
+      <span class="score-label">Predicted</span>
+    </div>
+
+    <div class="team">
+      <div class="flag-wrap">
+        <img src="{{ away_flag }}" alt="{{ away_team }}"/>
+      </div>
+      <div class="team-name">{{ away_team }}</div>
+      <div class="team-elo">ELO {{ away_elo }}</div>
+    </div>
+  </div>
+
+  <!-- Probability bar -->
+  <div class="prob-section">
+    <div class="prob-track">
+      <div class="prob-seg-home" style="width:{{ home_pct }}%"></div>
+      <div class="prob-seg-draw"  style="width:{{ draw_pct }}%"></div>
+      <div class="prob-seg-away"  style="width:{{ away_pct }}%"></div>
+    </div>
+    <div class="prob-labels">
+      <div class="prob-item left">
+        <div class="prob-pct home">{{ home_pct }}%</div>
+        <div class="prob-name">Home Win</div>
+      </div>
+      <div class="prob-item">
+        <div class="prob-pct draw">{{ draw_pct }}%</div>
+        <div class="prob-name">Draw</div>
+      </div>
+      <div class="prob-item right">
+        <div class="prob-pct away">{{ away_pct }}%</div>
+        <div class="prob-name">Away Win</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-cell">
+      <div class="stat-val accent">{{ xg_home }}</div>
+      <div class="stat-label">xG Home</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val accent">{{ xg_away }}</div>
+      <div class="stat-label">xG Away</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val">{{ h2h_rate }}%</div>
+      <div class="stat-label">H2H Win Rate</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val">{{ elo_diff }}</div>
+      <div class="stat-label">ELO Diff</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val">{{ home_form_pts }}</div>
+      <div class="stat-label">Home Form Pts</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val">{{ away_form_pts }}</div>
+      <div class="stat-label">Away Form Pts</div>
+    </div>
+  </div>
+
+  <!-- Narrative -->
+  <div class="narrative">{{ narrative }}</div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span class="footer-brand">⚽ FIFA Predictor 2026</span>
+    <span class="footer-model">Model: XGBoost + Poisson + Market · For informational purposes only</span>
+  </div>
+
+</div>
+</body>
+</html>

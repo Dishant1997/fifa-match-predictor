@@ -1,0 +1,45 @@
+version: '3.9'
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - app_data:/app/data
+      - app_models:/app/models/saved
+      - app_cards:/app/graphics/output
+    depends_on:
+      - redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  scheduler:
+    build: .
+    command: python pipeline/scheduler.py
+    env_file: .env
+    volumes:
+      - app_data:/app/data
+      - app_models:/app/models/saved
+      - app_cards:/app/graphics/output
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    command: redis-server --save 60 1
+
+volumes:
+  app_data:
+  app_models:
+  app_cards:
+  redis_data:
